@@ -250,18 +250,7 @@ impl zed::Extension for BloodExtension {
         let detail = completion.detail.as_deref();
         match completion.kind? {
             CompletionKind::Function | CompletionKind::Method => {
-                let code = match detail {
-                    Some(sig) if sig.contains("fn") => sig.to_string(),
-                    Some(sig) => format!("fn {} {sig}", completion.label),
-                    None => format!("fn {}()", completion.label),
-                };
-                let filter_start = code.find(&completion.label).unwrap_or(0);
-                let filter_end = filter_start + completion.label.len();
-                Some(CodeLabel {
-                    spans: vec![CodeLabelSpan::code_range(0..code.len())],
-                    filter_range: (filter_start..filter_end).into(),
-                    code,
-                })
+                Some(callable_label(&completion.label, detail))
             }
             CompletionKind::Struct | CompletionKind::Enum | CompletionKind::Interface => {
                 let kw = match completion.kind? {
@@ -269,13 +258,7 @@ impl zed::Extension for BloodExtension {
                     CompletionKind::Enum => "enum",
                     _ => "trait",
                 };
-                let code = format!("{kw} {}", completion.label);
-                let start = kw.len() + 1;
-                Some(CodeLabel {
-                    spans: vec![CodeLabelSpan::code_range(0..code.len())],
-                    filter_range: (start..code.len()).into(),
-                    code,
-                })
+                Some(type_label(&completion.label, kw))
             }
             CompletionKind::Field => {
                 let code = detail
@@ -315,4 +298,94 @@ impl zed::Extension for BloodExtension {
     }
 }
 
+fn type_label(name: &str, keyword: &str) -> CodeLabel {
+    let code = format!("{keyword} {name}");
+    CodeLabel {
+        spans: vec![
+            CodeLabelSpan::code_range(keyword.len() + 1..code.len()),
+            CodeLabelSpan::literal(" ", None),
+            CodeLabelSpan::code_range(0..keyword.len()),
+        ],
+        filter_range: (0..name.len()).into(),
+        code,
+    }
+}
+
+fn callable_label(name: &str, detail: Option<&str>) -> CodeLabel {
+    let signature = detail
+        .and_then(|detail| {
+            let params = detail.find('(')?;
+            let head = &detail[..params];
+            // Named declarations can carry generic parameters before the argument list.
+            let start = head
+                .rfind(name)
+                .map(|offset| offset + name.len())
+                .filter(|&offset| head[offset..].starts_with('<'))
+                .unwrap_or(params);
+            Some(&detail[start..])
+        })
+        .unwrap_or("()");
+    let code = format!("fn {name}{signature}");
+    CodeLabel {
+        spans: vec![CodeLabelSpan::code_range("fn ".len()..code.len())],
+        filter_range: (0..name.len()).into(),
+        code,
+    }
+}
+
 zed::register_extension!(BloodExtension);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn type_labels_show_the_name_before_the_kind() {
+        for (name, kind) in [("Env", "trait"), ("IoError", "struct"), ("Result", "enum")] {
+            let label = type_label(name, kind);
+            let shown: String = label
+                .spans
+                .iter()
+                .map(|span| match span {
+                    CodeLabelSpan::CodeRange(range) => {
+                        &label.code[range.start as usize..range.end as usize]
+                    }
+                    CodeLabelSpan::Literal(literal) => &literal.text,
+                })
+                .collect();
+            assert_eq!(shown, format!("{name} {kind}"));
+            assert_eq!(
+                &shown[label.filter_range.start as usize..label.filter_range.end as usize],
+                name,
+            );
+        }
+    }
+
+    #[test]
+    fn callable_labels_show_and_filter_the_function_name() {
+        for (name, detail, expected) in [
+            (
+                "write_out",
+                Some("fn(data: [u8]) fails { std.sys.IoError }"),
+                "write_out(data: [u8]) fails { std.sys.IoError }",
+            ),
+            (
+                "map",
+                Some("pub fn Vec.map<T>(view self: Vec<T>) -> Vec<T>"),
+                "map<T>(view self: Vec<T>) -> Vec<T>",
+            ),
+            ("greet", None, "greet()"),
+        ] {
+            let label = callable_label(name, detail);
+            let CodeLabelSpan::CodeRange(span) = &label.spans[0] else {
+                panic!("expected one code span");
+            };
+            let shown = &label.code[span.start as usize..span.end as usize];
+            assert_eq!(shown, expected);
+            assert_eq!(
+                &shown[label.filter_range.start as usize..label.filter_range.end as usize],
+                name,
+            );
+        }
+    }
+}
