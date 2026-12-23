@@ -12,3 +12,5 @@ This repository includes syntax grammar and tree-sitter query files sourced from
 - `editors/zed/languages/blood/outline.scm`
 
 Copyright (c) 2026 Anomaly — MIT License.
+
+The formatter links against the pinned [Blood Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood) in `server/vendor/tree-sitter-blood`, which includes its MIT license.

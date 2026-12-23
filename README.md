@@ -58,7 +58,20 @@ Both editor extensions also support switching directly to native `blood lsp` mod
 | Inlay Hints (`textDocument/inlayHint`) | — | Yes (inferred `let` types + call parameter names & `mut`/`move`) |
 | Semantic Tokens (`semanticTokens/full`) | — | Yes |
 | Document Highlight (`documentHighlight`) | — | Yes (Read vs Write classification) |
+| Formatting (`textDocument/formatting`) | — | Yes (built into `blood-lsp`) |
 | CodeLens (`textDocument/codeLens`) | — | Yes (`▶ Run Test "..."`, `▶ Run`, `Check`) |
+
+## Formatting
+
+Use **Format Document** in Zed or VS Code with this fork's `blood-lsp` binary.
+The formatter was adapted from an AI-generated formatter originally built for Zed.
+It uses gofmt-style tabs and spacing and the same pinned Blood Tree-sitter
+grammar as the Zed extension. It formats the live buffer, preserves comments
+and literal text, and leaves unparseable buffers alone. It also works in
+standalone mode without the Blood compiler.
+
+If Zed already has an external formatter configured for Blood, select
+`"language_server"` as its formatter to use this binary instead.
 
 ## Repository Layout
 
@@ -66,7 +79,7 @@ Both editor extensions also support switching directly to native `blood lsp` mod
 | --- | --- |
 | [`server/`](server/) | `blood-lsp` Rust LSP 3.17 server (`tower-lsp`, `tokio`, `dashmap`) with unit and end-to-end integration tests |
 | [`editors/vscode/`](editors/vscode/) | Full VS Code extension (works in VS Code, Cursor, Windsurf, VSCodium) with LSP client, TextMate grammar, snippets, commands, tasks, and status bar switcher |
-| [`editors/zed/`](editors/zed/) | Full Zed extension (`extension.toml`, `wasm32-wasip1` Rust `zed_extension_api` bridge, tree-sitter grammar wiring & queries) |
+| [`editors/zed/`](editors/zed/) | Full Zed extension (`extension.toml`, `wasm32-wasip2` Rust `zed_extension_api` bridge, tree-sitter grammar wiring & queries) |
 
 ## Quick Start
 
@@ -82,9 +95,9 @@ export PATH="$HOME/.blood/bin:$PATH"
 From source (requires Rust 1.80+):
 
 ```sh
-git clone https://github.com/conikeec/blood-lsp.git
+git clone --recurse-submodules https://github.com/Unbreathable/blood-lsp.git
 cd blood-lsp
-cargo install --path server
+cargo install --locked --path server
 ```
 
 Verify installation:
@@ -119,7 +132,7 @@ See [`editors/vscode/README.md`](editors/vscode/README.md) for all commands, tas
 1. Open Zed and invoke **zed: install dev extension** from the Command Palette.
 2. Select `editors/zed/` from your local clone of this repository.
 
-Zed compiles `editors/zed` to `wasm32-wasip1`, registers `tree-sitter-blood` syntax highlighting, and launches `blood-lsp` (or falls back to `blood lsp`).
+Zed compiles `editors/zed` to `wasm32-wasip2`, registers `tree-sitter-blood` syntax highlighting, and launches `blood-lsp` (or falls back to `blood lsp`).
 
 See [`editors/zed/README.md`](editors/zed/README.md) for `settings.json` overrides and manual WASM builds.
 
@@ -159,9 +172,9 @@ npm run package
 
 # 3. Zed WASM extension build & clippy
 cd ../editors/zed
-rustup target add wasm32-wasip1
-cargo build --target wasm32-wasip1 --release
-cargo clippy --target wasm32-wasip1 -- -D warnings
+rustup target add wasm32-wasip2
+cargo build --target wasm32-wasip2 --release
+cargo clippy --target wasm32-wasip2 -- -D warnings
 ```
 
 ## Ecosystem & Donation

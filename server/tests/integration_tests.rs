@@ -401,3 +401,59 @@ fn hybrid_mode_with_real_blood_compiler_when_available() {
 
     lsp.shutdown();
 }
+
+#[test]
+fn formats_live_buffers_without_the_compiler() {
+    let dir = tempdir().unwrap();
+    let uri = Url::from_file_path(dir.path().join("unsaved.blood")).unwrap();
+    let mut lsp = LspHarness::spawn(&["--no-upstream"], dir.path());
+
+    let init = lsp.request("initialize", json!({ "capabilities": {} }));
+    assert_eq!(
+        init["result"]["capabilities"]["documentFormattingProvider"],
+        json!(true)
+    );
+    lsp.notify("initialized", json!({}));
+    lsp.notify(
+        "textDocument/didOpen",
+        json!({
+            "textDocument": {
+                "uri": uri,
+                "languageId": "blood",
+                "version": 1,
+                "text": "namespace demo\nfn add(a:i64,b:i64)->i64{a+b}\n// 😀"
+            }
+        }),
+    );
+    let request = json!({
+        "textDocument": { "uri": uri },
+        "options": { "tabSize": 4, "insertSpaces": true }
+    });
+    let response = lsp.request("textDocument/formatting", request.clone());
+    assert_eq!(
+        response["result"],
+        json!([{
+            "range": {
+                "start": { "line": 0, "character": 0 },
+                "end": { "line": 2, "character": 5 }
+            },
+            "newText": "namespace demo\n\nfn add(a: i64, b: i64) -> i64 { a + b }\n// 😀\n"
+        }])
+    );
+
+    for (version, text) in [
+        (2, response["result"][0]["newText"].as_str().unwrap()),
+        (3, "fn unfinished("),
+    ] {
+        lsp.notify(
+            "textDocument/didChange",
+            json!({
+                "textDocument": { "uri": uri, "version": version },
+                "contentChanges": [{ "text": text }]
+            }),
+        );
+        let response = lsp.request("textDocument/formatting", request.clone());
+        assert_eq!(response["result"], json!([]));
+    }
+    lsp.shutdown();
+}

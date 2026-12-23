@@ -1,0 +1,3 @@
+[submodule "server/vendor/tree-sitter-blood"]
+	path = server/vendor/tree-sitter-blood
+	url = https://github.com/anomalyco/tree-sitter-blood.git

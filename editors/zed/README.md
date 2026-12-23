@@ -15,8 +15,9 @@ Tree-sitter syntax highlighting and hybrid Language Server (`blood-lsp` / `blood
 ## Install locally (Dev Extension)
 
 ```sh
-# Optional: install blood-lsp onto PATH
-cargo install --path ../../server
+# From editors/zed, initialize the parser and install the fork’s server
+git -C ../.. submodule update --init
+cargo install --locked --path ../../server
 ```
 
 1. Open Zed and open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`).
@@ -26,8 +27,8 @@ cargo install --path ../../server
 ## Build the WASM extension manually
 
 ```sh
-rustup target add wasm32-wasip1
-cargo build --target wasm32-wasip1 --release
+rustup target add wasm32-wasip2
+cargo build --target wasm32-wasip2 --release
 ```
 
 ## Zed Settings (`settings.json`)

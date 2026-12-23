@@ -1,4 +1,5 @@
 pub mod features;
+mod formatter;
 pub mod parser;
 pub mod server;
 pub mod stdlib;

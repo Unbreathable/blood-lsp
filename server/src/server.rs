@@ -13,6 +13,7 @@ use crate::features::{
     code_action, code_lens, completion, hover, inlay_hints, navigation, rename, semantic_tokens,
     signature_help,
 };
+use crate::formatter;
 use crate::upstream::UpstreamClient;
 use crate::workspace::Workspace;
 
@@ -149,6 +150,7 @@ impl LanguageServer for BloodLanguageServer {
                 document_symbol_provider: Some(OneOf::Left(true)),
                 workspace_symbol_provider: Some(OneOf::Left(true)),
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+                document_formatting_provider: Some(OneOf::Left(true)),
                 completion_provider: Some(CompletionOptions {
                     resolve_provider: Some(false),
                     trigger_characters: Some(vec![".".to_string(), "@".to_string()]),
@@ -283,6 +285,13 @@ impl LanguageServer for BloodLanguageServer {
             )
             .await;
         }
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        Ok(self
+            .workspace
+            .get(&params.text_document.uri)
+            .map(|document| formatter::document_edits(&document.text)))
     }
 
     async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
