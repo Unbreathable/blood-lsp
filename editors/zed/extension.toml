@@ -13,3 +13,6 @@ rev = "53868306130cb4039580b2d12bf9d57684f93ab8"
 [language_servers.blood-lsp]
 name = "Blood Language Server"
 languages = ["Blood"]
+
+[language_servers.blood-lsp.language_ids]
+Blood = "blood"

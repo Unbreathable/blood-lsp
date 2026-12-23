@@ -4,6 +4,7 @@ use std::process::{Child, Command, Stdio};
 
 use serde_json::{json, Value};
 use tempfile::tempdir;
+use url::Url;
 
 struct LspHarness {
     child: Child,
@@ -124,8 +125,8 @@ test "adds vectors" {
 }
 "#;
     std::fs::write(&file_path, src).unwrap();
-    let root_uri = format!("file://{}", dir.path().display());
-    let file_uri = format!("file://{}", file_path.display());
+    let root_uri = Url::from_file_path(dir.path()).unwrap().to_string();
+    let file_uri = Url::from_file_path(&file_path).unwrap().to_string();
 
     let mut lsp = LspHarness::spawn(&["--no-upstream"], dir.path());
 
@@ -339,8 +340,10 @@ fn hybrid_mode_with_real_blood_compiler_when_available() {
     }
 
     let src = std::fs::read_to_string(hello_dir.join("main.blood")).unwrap();
-    let root_uri = format!("file://{}", hello_dir.display());
-    let file_uri = format!("file://{}/main.blood", hello_dir.display());
+    let root_uri = Url::from_file_path(hello_dir).unwrap().to_string();
+    let file_uri = Url::from_file_path(hello_dir.join("main.blood"))
+        .unwrap()
+        .to_string();
 
     let mut lsp = LspHarness::spawn(&[], hello_dir);
     let init = lsp.request(
