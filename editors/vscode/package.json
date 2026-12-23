@@ -1,0 +1,243 @@
+{
+  "name": "blood",
+  "displayName": "Blood",
+  "description": "Full language support for Blood: hybrid LSP (diagnostics, completions, hover, definition, references, rename, inlay hints, signature help, code actions, semantic tokens, test CodeLenses) and TextMate syntax highlighting.",
+  "version": "0.1.0",
+  "publisher": "conikeec",
+  "license": "MIT",
+  "homepage": "https://github.com/conikeec/blood-lsp#readme",
+  "bugs": {
+    "url": "https://github.com/conikeec/blood-lsp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/conikeec/blood-lsp.git",
+    "directory": "editors/vscode"
+  },
+  "keywords": [
+    "blood",
+    "blood-lang",
+    "lsp",
+    "language-server",
+    "syntax-highlighting"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:blood",
+    "workspaceContains:**/package.blood",
+    "workspaceContains:**/workspace.blood"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run typecheck && npm run compile && npx @vscode/vsce package --no-dependencies"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "blood",
+        "aliases": [
+          "Blood",
+          "blood"
+        ],
+        "extensions": [
+          ".blood"
+        ],
+        "filenames": [
+          "package.blood",
+          "workspace.blood"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "blood",
+        "scopeName": "source.blood",
+        "path": "./syntaxes/blood.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "blood",
+        "path": "./snippets/blood.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "blood.restartServer",
+        "title": "Restart Language Server",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.switchServerMode",
+        "title": "Switch Server Mode (Hybrid / Native)",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.runTest",
+        "title": "Run Test",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.runAllTests",
+        "title": "Run All Tests",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.runEntry",
+        "title": "Run Package / File",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.checkPackage",
+        "title": "Check Package",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.lintPackage",
+        "title": "Lint Package",
+        "category": "Blood"
+      },
+      {
+        "command": "blood.showOutput",
+        "title": "Show Language Server Output",
+        "category": "Blood"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "blood.runAllTests",
+          "when": "resourceLangId == blood",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "blood.checkPackage",
+          "when": "resourceLangId == blood",
+          "group": "blood@1"
+        },
+        {
+          "command": "blood.runAllTests",
+          "when": "resourceLangId == blood",
+          "group": "blood@2"
+        },
+        {
+          "command": "blood.lintPackage",
+          "when": "resourceLangId == blood",
+          "group": "blood@3"
+        }
+      ]
+    },
+    "taskDefinitions": [
+      {
+        "type": "blood",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "check",
+              "test",
+              "build",
+              "run",
+              "lint"
+            ],
+            "description": "Blood CLI subcommand to execute"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional arguments passed to blood"
+          }
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Blood",
+      "properties": {
+        "blood.server.mode": {
+          "type": "string",
+          "enum": [
+            "hybrid",
+            "native"
+          ],
+          "enumDescriptions": [
+            "Run `blood-lsp` proxying compiler-exact queries to `blood lsp` plus completions, references, rename, inlay hints, signature help, code actions, semantic tokens, and CodeLenses.",
+            "Run the built-in `blood lsp` compiler server directly."
+          ],
+          "default": "hybrid",
+          "description": "Language server mode."
+        },
+        "blood.server.path": {
+          "type": "string",
+          "default": "",
+          "description": "Explicit path to the `blood-lsp` executable. Leave empty to discover on PATH or ~/.blood/bin."
+        },
+        "blood.executablePath": {
+          "type": "string",
+          "default": "blood",
+          "description": "Path to the `blood` compiler binary."
+        },
+        "blood.server.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional command-line arguments passed to the language server."
+        },
+        "blood.inlayHints.typeHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inferred type inlay hints for unannotated `let` bindings."
+        },
+        "blood.inlayHints.parameterHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show parameter name and `mut`/`move` hints at function call sites."
+        },
+        "blood.codeLens.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show runnable CodeLenses above `test` blocks and `main` functions."
+        },
+        "blood.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces JSON-RPC communication between VS Code and the Blood language server."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.3"
+  }
+}

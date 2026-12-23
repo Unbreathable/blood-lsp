@@ -1,0 +1,16 @@
+[package]
+name = "zed-blood"
+version = "0.1.0"
+edition = "2021"
+authors = ["Chetan Conikee <conikee@gmail.com>"]
+description = "Zed extension for the Blood programming language with hybrid LSP support"
+license = "MIT"
+repository = "https://github.com/conikeec/blood-lsp"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.7"

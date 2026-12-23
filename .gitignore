@@ -1,0 +1,16 @@
+# Rust build artifacts
+/server/target/
+/editors/zed/target/
+/editors/zed/extension.wasm
+/editors/zed/grammars/
+
+# VS Code extension build artifacts
+/editors/vscode/node_modules/
+/editors/vscode/dist/
+/editors/vscode/*.vsix
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode-test/

@@ -1,0 +1,139 @@
+{
+  "Public Function": {
+    "prefix": "pfn",
+    "body": [
+      "pub fn ${1:name}(${2:x: i64}) -> ${3:i64} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Declare a public Blood function"
+  },
+  "Function with Effects": {
+    "prefix": "fne",
+    "body": [
+      "pub fn ${1:name}(${2}) -> ${3:str} needs { ${4:std.sys.Fs} } fails { ${5:std.sys.IoError} } {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Declare a Blood function with `needs` and `fails` rows"
+  },
+  "Main Entry Point": {
+    "prefix": "main",
+    "body": [
+      "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+      "\tstd.sys.Stdio.write_out(\"${1:hello\\n}\")?",
+      "}"
+    ],
+    "description": "Blood `main` entry point"
+  },
+  "Method": {
+    "prefix": "method",
+    "body": [
+      "pub fn ${1:Type}.${2:method}(${3:self_val}: ${1:Type}) -> ${4:i64} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Declare a Blood method (`fn Type.method(...)`)"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "@derive(${1:Copy, Eq})",
+      "pub struct ${2:Name} {",
+      "\tpub ${3:field}: ${4:i64},",
+      "}"
+    ],
+    "description": "Declare a Blood struct with `@derive`"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": [
+      "pub enum ${1:Name} {",
+      "\t${2:Unit},",
+      "\t${3:Data} { ${4:value}: ${5:i64} },",
+      "}"
+    ],
+    "description": "Declare a Blood enum"
+  },
+  "Test Block": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:description}\" {",
+      "\t$0",
+      "\tassert ${2:true}",
+      "}"
+    ],
+    "description": "Declare an inline Blood unit test"
+  },
+  "Property Test": {
+    "prefix": "prop",
+    "body": [
+      "test \"${1:property}\" (seed: u64, mut random: std.Tape) {",
+      "\tlet ${2:n} = random.pick(${3:1000})",
+      "\tassert $0",
+      "}"
+    ],
+    "description": "Declare a Blood property-based test with shrinking"
+  },
+  "Provide Block": {
+    "prefix": "provide",
+    "body": [
+      "provide { ${1:std.sys.Host} } {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Provide effect service implementations for a scope"
+  },
+  "Try Catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "\t$1",
+      "} catch {",
+      "\t${2:std.sys.IoError { .. }} => ${3:\"\"},",
+      "}"
+    ],
+    "description": "Handle Blood failures with `try { ... } catch { ... }`"
+  },
+  "Match Expression": {
+    "prefix": "match",
+    "body": [
+      "match ${1:expr} {",
+      "\t${2:.Some(v)} => ${3:v},",
+      "\t${4:.None} => ${5:0},",
+      "}"
+    ],
+    "description": "Exhaustive Blood match expression"
+  },
+  "Stateful Loop": {
+    "prefix": "loop",
+    "body": [
+      "loop (${1:i: u64 = 0}, ${2:acc: u64 = 0}) {",
+      "\tif ${3:i >= n} { break ${4:acc} }",
+      "\tcontinue(${5:i + 1}, ${6:acc + i})",
+      "}"
+    ],
+    "description": "Blood stateful `loop (...) { ... continue(...) }`"
+  },
+  "Race Concurrency": {
+    "prefix": "race",
+    "body": [
+      "race {",
+      "\t{ $1 },",
+      "\t{ $2 },",
+      "}"
+    ],
+    "description": "Structured concurrency `race` expression"
+  },
+  "Package Manifest": {
+    "prefix": "package",
+    "body": [
+      "Package {",
+      "\tname: \"${1:app}\"",
+      "\tversion: \"${2:0.1.0}\"",
+      "\tentry: \"${1:app}.main\"",
+      "}"
+    ],
+    "description": "Blood `package.blood` manifest"
+  }
+}
